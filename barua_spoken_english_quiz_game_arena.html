@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barua Spoken English Quiz & Game Arena — Touch Your Dreams</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Plus Jakarta Sans & Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti for celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Mammoth.js for .docx client-side text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: { DEFAULT: '#0F3D68', dark: '#092846', light: '#1B5A96' },
+            tealbrand: { DEFAULT: '#00897B', dark: '#00695C', light: '#26A69A' },
+            orangebrand: { DEFAULT: '#F57C00', dark: '#E65100', light: '#FFB74D' },
+            amberbrand: { DEFAULT: '#FBC02D', dark: '#F9A825', light: '#FFF176' },
+            slatebg: '#F4F6F9',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Bengali', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Noto Sans Bengali', 'system-ui', 'sans-serif'],
+            bangla: ['Noto Sans Bengali', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F4F6F9;
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      color: #1A2332;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0F3D68 0%, #00897B 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 61, 104, 0.08), 0 8px 10px -6px rgba(15, 61, 104, 0.04);
+    }
+    .tab-active {
+      background-color: #0F3D68;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 61, 104, 0.25);
+    }
+    .option-btn {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #00897B;
+      background-color: #F0FDFA;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 124, 0, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(245, 124, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 124, 0, 0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BRAND HEADER -->
+  <header class="hero-gradient text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('play')">
+        <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shadow-inner">
+          <i data-lucide="graduation-cap" class="w-6 h-6 text-amberbrand"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-lg tracking-tight leading-tight">
+            BARUA SPOKEN ENGLISH
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-amberbrand-light tracking-wide">
+            TOUCH YOUR DREAMS • Barua Computers & Coaching Center
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Pill -->
+      <div class="flex items-center gap-2">
+        <span id="cloud-status" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 border border-white/20 px-3 py-1.5 rounded-full font-medium">
+          <span class="w-2 h-2 rounded-full bg-amberbrand animate-pulse"></span>
+          <span>Connecting...</span>
+        </span>
+        <button onclick="openJoinModal()" class="inline-flex items-center gap-1.5 bg-orangebrand hover:bg-orangebrand-dark text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow transition">
+          <i data-lucide="hash" class="w-4 h-4"></i>
+          <span>Join Code</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white/95 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-3 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto custom-scrollbar">
+        <button id="tab-play" onclick="switchTab('play')" class="nav-tab tab-active flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i> Play Quiz
+        </button>
+        <button id="tab-builder" onclick="switchTab('builder')" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> AI Quiz Builder (Add Docs)
+        </button>
+        <button id="tab-join" onclick="switchTab('join')" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i> Join by Link / Code
+        </button>
+        <button id="tab-leaderboard" onclick="switchTab('leaderboard')" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+          <i data-lucide="trophy" class="w-4 h-4"></i> Leaderboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ======================= VIEW 1: PLAY QUIZ LOBBY ======================= -->
+    <section id="view-play" class="fade-in space-y-6">
+      <!-- Player Profile Banner -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-ocean/10 flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-6 h-6 text-ocean"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-ocean">Welcome, Future Fluent Speaker!</h2>
+            <p class="text-sm text-slate-500 font-bangla">কুইজ শুরু করার আগে আপনার নাম এবং রোল নম্বর লিখুন (লিডারবোর্ডে দেখানো হবে)।</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+          <input id="player-name" type="text" placeholder="Student Name (e.g., Nabila)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none text-sm font-medium w-full sm:w-52" />
+          <input id="player-roll" type="text" placeholder="Roll / Batch (Optional)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none text-sm font-medium w-full sm:w-40" />
+        </div>
+      </div>
+
+      <!-- Quiz Pack Grid Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display font-extrabold text-xl text-ocean flex items-center gap-2">
+            <i data-lucide="book-open-check" class="w-5 h-5 text-tealbrand"></i>
+            Featured Spoken English Quiz Packs
+          </h3>
+          <p class="text-sm text-slate-500">Play instantly with audio pronunciation & Bangla explanations, or create a custom AI quiz.</p>
+        </div>
+        <button onclick="switchTab('builder')" class="inline-flex items-center gap-2 bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow transition">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i> Upload Doc → AI Quiz
+        </button>
+      </div>
+
+      <!-- Quiz Packs Container -->
+      <div id="quiz-packs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 2: ACTIVE QUIZ GAME ======================= -->
+    <section id="view-game" class="hidden fade-in max-w-3xl mx-auto space-y-5">
+      <!-- Game Top Bar -->
+      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="exitQuiz()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition" title="Back to Lobby">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <p id="game-quiz-title" class="font-display font-bold text-sm sm:text-base text-ocean leading-tight">Quiz Title</p>
+            <p id="game-code-badge" class="text-xs font-semibold text-tealbrand">Code: BSE-LOCAL</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Streak -->
+          <div class="flex items-center gap-1.5 bg-orangebrand/10 text-orangebrand-dark px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+            <span id="game-streak">0</span> Streak
+          </div>
+          <!-- Score -->
+          <div class="flex items-center gap-1.5 bg-ocean/10 text-ocean px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            <i data-lucide="star" class="w-4 h-4 text-amberbrand-dark"></i>
+            <span id="game-score">0</span> pts
+          </div>
+          <!-- Timer -->
+          <button onclick="toggleTimerPause()" id="timer-btn" class="flex items-center gap-1.5 bg-tealbrand/10 text-tealbrand-dark px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-tealbrand/20 transition" title="Click to Pause/Resume Timer">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+            <span id="game-timer">30</span>s
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-bold text-slate-500">
+          <span id="game-progress-text">Question 1 of 10</span>
+          <span id="game-category-tag" class="text-tealbrand">Vocabulary</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-r from-ocean via-tealbrand to-orangebrand rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-2 flex-1">
+            <h2 id="game-question-text" class="font-display font-bold text-lg sm:text-xl text-ocean leading-snug">
+              Question loads here...
+            </h2>
+            <p id="game-question-bangla" class="text-sm text-slate-600 font-bangla hidden"></p>
+          </div>
+          <!-- Text-to-Speech Button -->
+          <button onclick="speakCurrentQuestion()" class="shrink-0 inline-flex items-center gap-2 bg-ocean hover:bg-ocean-light text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>Listen</span>
+          </button>
+        </div>
+
+        <!-- Pronunciation Hint (optional) -->
+        <div id="game-pronunciation-box" class="hidden inline-flex items-center gap-2 bg-amberbrand/15 border border-amberbrand/40 text-amber-900 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl">
+          <i data-lucide="mic" class="w-4 h-4 text-orangebrand"></i>
+          <span id="game-pronunciation-text"></span>
+        </div>
+
+        <!-- Options Grid -->
+        <div id="game-options" class="grid grid-cols-1 gap-3">
+          <!-- Options generated by JS -->
+        </div>
+
+        <!-- Instant Feedback Panel -->
+        <div id="game-feedback" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-display font-bold text-base" id="feedback-title"></div>
+            <span id="feedback-points" class="text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+          </div>
+          <p id="feedback-explanation-en" class="text-sm text-slate-700 leading-relaxed"></p>
+          <p id="feedback-explanation-bn" class="text-sm text-slate-700 font-bangla leading-relaxed"></p>
+          <div class="pt-2 flex justify-end">
+            <button onclick="nextQuestion()" class="inline-flex items-center gap-2 bg-ocean hover:bg-ocean-dark text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow transition">
+              <span id="next-btn-label">Next Question</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 3: RESULTS SCORECARD ======================= -->
+    <section id="view-results" class="hidden fade-in max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl overflow-hidden card-shadow border border-slate-100">
+        <div class="hero-gradient text-white p-6 sm:p-8 text-center space-y-2">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-amberbrand text-ocean flex items-center justify-center shadow-lg mb-2">
+            <i data-lucide="award" class="w-9 h-9"></i>
+          </div>
+          <p class="text-xs font-bold uppercase tracking-widest text-amberbrand-light">Barua Spoken English Course</p>
+          <h2 id="res-player-name" class="font-display font-extrabold text-2xl sm:text-3xl">Well Done!</h2>
+          <p id="res-quiz-title" class="text-sm text-white/85"></p>
+          <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-4 py-1.5 rounded-full text-sm font-bold mt-2">
+            <i data-lucide="medal" class="w-4 h-4 text-amberbrand"></i>
+            <span id="res-grade">Grade: Distinction (A+)</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-slatebg rounded-2xl p-4 text-center">
+              <p class="text-xs font-bold text-slate-500 uppercase">Total Score</p>
+              <p id="res-score" class="font-display font-extrabold text-2xl text-ocean mt-1">0</p>
+            </div>
+            <div class="bg-slatebg rounded-2xl p-4 text-center">
+              <p class="text-xs font-bold text-slate-500 uppercase">Accuracy</p>
+              <p id="res-accuracy" class="font-display font-extrabold text-2xl text-tealbrand mt-1">0%</p>
+            </div>
+            <div class="bg-slatebg rounded-2xl p-4 text-center">
+              <p class="text-xs font-bold text-slate-500 uppercase">Correct</p>
+              <p id="res-correct" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">0/0</p>
+            </div>
+            <div class="bg-slatebg rounded-2xl p-4 text-center">
+              <p class="text-xs font-bold text-slate-500 uppercase">Time Taken</p>
+              <p id="res-time" class="font-display font-extrabold text-2xl text-orangebrand mt-1">0s</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="replayCurrentQuiz()" class="inline-flex items-center gap-2 bg-ocean hover:bg-ocean-dark text-white text-sm font-bold px-5 py-3 rounded-xl shadow transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Play Again
+            </button>
+            <button onclick="copyShareLink(activeQuiz?.code)" class="inline-flex items-center gap-2 bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-bold px-5 py-3 rounded-xl shadow transition">
+              <i data-lucide="link" class="w-4 h-4"></i> Copy Share Link
+            </button>
+            <button onclick="copyWhatsAppScore()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-5 py-3 rounded-xl shadow transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Share Score on WhatsApp
+            </button>
+            <button onclick="openLeaderboardFor(activeQuiz?.code)" class="inline-flex items-center gap-2 bg-orangebrand hover:bg-orangebrand-dark text-white text-sm font-bold px-5 py-3 rounded-xl shadow transition">
+              <i data-lucide="trophy" class="w-4 h-4"></i> View Leaderboard
+            </button>
+          </div>
+
+          <!-- Question-by-Question Review -->
+          <div class="space-y-3 pt-4 border-t border-slate-100">
+            <h3 class="font-display font-bold text-base text-ocean flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-5 h-5 text-tealbrand"></i>
+              Question-by-Question Review
+            </h3>
+            <div id="res-review-list" class="space-y-3 max-h-96 overflow-y-auto pr-1 custom-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 4: AI DOCUMENT-TO-QUIZ BUILDER ======================= -->
+    <section id="view-builder" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-tealbrand/10 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-6 h-6 text-tealbrand"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-ocean">AI Document-to-Quiz Generator</h2>
+              <p class="text-sm text-slate-500 font-bangla">আপনার লেসন, ভোকাবুলারি বা গ্রামার ডকুমেন্ট (.txt, .md, .docx) আপলোড করুন অথবা পেস্ট করুন—AI সাথে সাথে কুইজ তৈরি করবে!</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-amberbrand/20 text-amber-900 px-3 py-1.5 rounded-full self-start">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Powered by Gemini AI
+          </span>
+        </div>
+
+        <!-- Step 1: Document Input -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-ocean">1. Quiz Title</label>
+            <input id="ai-quiz-title" type="text" placeholder="e.g., Week 3 Daily Routine & WH Questions Quiz" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none text-sm font-medium" />
+
+            <label class="block text-sm font-bold text-ocean pt-1">2. Upload Document (.txt, .md, .docx)</label>
+            <div id="drop-zone" onclick="document.getElementById('doc-file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-tealbrand bg-slatebg/70 hover:bg-tealbrand/5 rounded-2xl p-6 text-center cursor-pointer transition">
+              <input id="doc-file-input" type="file" accept=".txt,.md,.docx,.csv,.json" class="hidden" onchange="handleFileUpload(event)" />
+              <i data-lucide="upload-cloud" class="w-9 h-9 text-tealbrand mx-auto mb-2"></i>
+              <p class="text-sm font-bold text-ocean">Click to upload or drag & drop file</p>
+              <p class="text-xs text-slate-500 mt-1">Supports Word (.docx), Text (.txt), and Markdown (.md) notes</p>
+              <p id="uploaded-file-badge" class="hidden mt-3 inline-flex items-center gap-1.5 text-xs font-bold bg-tealbrand text-white px-3 py-1 rounded-full"></p>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <label class="text-sm font-bold text-ocean">Or Paste Lesson / Vocabulary Text</label>
+              <button onclick="insertSampleLessonText()" class="text-xs font-bold text-orangebrand hover:underline">Insert Sample Text</button>
+            </div>
+            <textarea id="ai-source-text" rows="6" placeholder="Paste your Spoken English lesson, dialogue, grammar rules, or vocabulary list here..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none text-sm font-bangla custom-scrollbar"></textarea>
+          </div>
+
+          <!-- Step 2: Quiz Configuration -->
+          <div class="space-y-4 bg-slatebg rounded-2xl p-5 border border-slate-200/70">
+            <h3 class="font-display font-bold text-base text-ocean flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-orangebrand"></i>
+              3. Quiz Settings
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Number of Questions</label>
+                <select id="ai-num-questions" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-tealbrand">
+                  <option value="5">5 Questions (Quick)</option>
+                  <option value="10" selected>10 Questions (Standard)</option>
+                  <option value="15">15 Questions (Challenge)</option>
+                  <option value="20">20 Questions (Full Test)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Difficulty Level</label>
+                <select id="ai-difficulty" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-tealbrand">
+                  <option value="Stage 1: Foundation (Absolute Beginner)">Stage 1: Foundation</option>
+                  <option value="Stage 2: Functional (Intermediate)" selected>Stage 2: Functional</option>
+                  <option value="Stage 3: Advanced / IELTS-Inspired">Stage 3: IELTS-Inspired</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Question Type Focus</label>
+              <select id="ai-question-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-tealbrand">
+                <option value="Mixed (Vocabulary, Grammar, Fill-in-the-blanks & Dialogue)" selected>Mixed (All Spoken English Types)</option>
+                <option value="Vocabulary & Bangla Meaning">Vocabulary & Bangla Meaning</option>
+                <option value="Grammar & Error Correction (Bangla-learner mistakes)">Grammar & Error Correction</option>
+                <option value="Fill-in-the-Blanks (Tenses, Prepositions, Modals)">Fill-in-the-Blanks</option>
+                <option value="Everyday Dialogue & Situational Response">Everyday Dialogue / Situational</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Explanation Language Mode</label>
+              <select id="ai-lang-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-tealbrand">
+                <option value="Bilingual (English + Bangla explanations)" selected>English + Bangla Bilingual</option>
+                <option value="English-only explanations">English-only</option>
+              </select>
+            </div>
+
+            <div class="pt-2">
+              <button id="generate-ai-btn" onclick="generateAIQuiz()" class="w-full inline-flex items-center justify-center gap-2 bg-orangebrand hover:bg-orangebrand-dark text-white font-display font-bold text-base py-3.5 px-6 rounded-xl shadow-lg pulse-ring transition">
+                <i data-lucide="wand-2" class="w-5 h-5"></i>
+                <span>Generate AI Quiz & Shareable Link</span>
+              </button>
+              <p class="text-[11px] text-center text-slate-500 mt-2">
+                Automatically saves to Cloud & creates a unique Game Code (e.g., BSE-4829) so students can play immediately.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Quiz Preview & Share Card -->
+        <div id="generated-quiz-card" class="hidden rounded-2xl bg-gradient-to-br from-ocean to-tealbrand text-white p-6 space-y-4 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1 text-xs font-bold bg-amberbrand text-ocean px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Quiz Ready & Saved!
+              </span>
+              <h3 id="gen-title" class="font-display font-extrabold text-xl">Generated Quiz</h3>
+              <p id="gen-meta" class="text-sm text-white/85"></p>
+            </div>
+            <div class="bg-white/15 backdrop-blur border border-white/25 rounded-2xl px-5 py-3 text-center">
+              <p class="text-[11px] uppercase font-bold text-amberbrand-light tracking-wider">Shareable Game Code</p>
+              <p id="gen-code" class="font-display font-extrabold text-2xl tracking-wider">BSE-0000</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="playGeneratedQuiz()" class="inline-flex items-center gap-2 bg-white text-ocean hover:bg-amberbrand font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+              <i data-lucide="play" class="w-4 h-4"></i> Play Now
+            </button>
+            <button onclick="copyShareLink(lastGeneratedQuiz?.code)" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-sm px-4 py-2.5 rounded-xl transition">
+              <i data-lucide="copy" class="w-4 h-4"></i> Copy Share Link
+            </button>
+            <button onclick="copyWhatsAppInvite(lastGeneratedQuiz)" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Copy WhatsApp Invite
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 5: JOIN BY LINK / CODE ======================= -->
+    <section id="view-join" class="hidden fade-in max-w-2xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-orangebrand/10 flex items-center justify-center">
+          <i data-lucide="link-2" class="w-8 h-8 text-orangebrand"></i>
+        </div>
+        <div>
+          <h2 class="font-display font-extrabold text-2xl text-ocean">Join a Shared Quiz Game</h2>
+          <p class="text-sm text-slate-500 font-bangla mt-1">শিক্ষক বা বন্ধুর দেওয়া গেম কোড (যেমন: BSE-4829) লিখুন অথবা শেয়ার করা লিংক পেস্ট করুন।</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+          <input id="join-code-input" type="text" placeholder="e.g., BSE-4829" class="flex-1 text-center uppercase font-display font-bold tracking-widest px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-orangebrand outline-none text-lg" />
+          <button onclick="joinQuizByCode(document.getElementById('join-code-input').value)" class="bg-orangebrand hover:bg-orangebrand-dark text-white font-bold px-6 py-3 rounded-xl shadow transition whitespace-nowrap">
+            Join Game
+          </button>
+        </div>
+        <div class="pt-4 border-t border-slate-100 text-left space-y-3">
+          <h3 class="font-display font-bold text-sm text-ocean">Recent Shareable Quizzes</h3>
+          <div id="shared-quizzes-list" class="space-y-2">
+            <p class="text-xs text-slate-400">Loading quizzes...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 6: LEADERBOARD ======================= -->
+    <section id="view-leaderboard" class="hidden fade-in max-w-4xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amberbrand/20 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-6 h-6 text-orangebrand-dark"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-ocean">Live Class Leaderboard</h2>
+              <p class="text-sm text-slate-500 font-bangla">সকল অংশগ্রহণকারী শিক্ষার্থীর লাইভ স্কোর ও র‍্যাংকিং</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="leaderboard-filter" onchange="renderLeaderboard()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-ocean bg-slatebg outline-none focus:border-tealbrand">
+              <option value="ALL">All Quizzes (Overall)</option>
+            </select>
+            <button onclick="renderLeaderboard()" class="p-2.5 rounded-xl bg-slatebg hover:bg-slate-200 text-ocean transition" title="Refresh">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ocean text-white text-xs uppercase tracking-wider">
+                <th class="px-4 py-3 rounded-tl-xl">Rank</th>
+                <th class="px-4 py-3">Student Name</th>
+                <th class="px-4 py-3">Quiz</th>
+                <th class="px-4 py-3 text-center">Score</th>
+                <th class="px-4 py-3 text-center">Accuracy</th>
+                <th class="px-4 py-3 rounded-tr-xl text-right">Time</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-sm">
+              <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No scores recorded yet. Play a quiz to claim #1!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+    <p class="font-bold text-ocean">BARUA SPOKEN ENGLISH COURSE — TOUCH YOUR DREAMS</p>
+    <p class="mt-0.5">Barua Computers & Coaching Center • Bilingual Spoken English Learning & Quiz Arena</p>
+  </footer>
+
+  <!-- JOIN CODE MODAL -->
+  <div id="join-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-ocean">Enter Game Code</h3>
+        <button onclick="closeJoinModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 font-bangla">ক্লাস বা হোয়াটসঅ্যাপ থেকে পাওয়া কোডটি লিখুন (যেমন: BSE-101)।</p>
+      <input id="modal-code-input" type="text" placeholder="BSE-4829" class="w-full text-center uppercase font-display font-bold tracking-widest px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-tealbrand outline-none text-lg" />
+      <button onclick="joinQuizByCode(document.getElementById('modal-code-input').value); closeJoinModal();" class="w-full bg-tealbrand hover:bg-tealbrand-dark text-white font-bold py-3 rounded-xl shadow transition">
+        Start Participating
+      </button>
+    </div>
+  </div>
+
+  <!-- FIREBASE & APPLICATION SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global state
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'barua-spoken-english-quiz';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudQuizzes = [];
+    let cloudScores = [];
+
+    // Pre-loaded Spoken English Sample Quiz Packs
+    const SAMPLE_QUIZZES = [
+      {
+        code: 'BSE-101',
+        title: 'Stage 1: Foundation & Greetings',
+        description: 'Alphabet sounds, polite greetings, self-introduction, and classroom English for absolute beginners.',
+        difficulty: 'Stage 1: Foundation',
+        color: 'from-ocean to-ocean-light',
+        badge: 'Week 1–2',
+        questions: [
+          {
+            question: 'It is 8:00 PM and you are meeting your English teacher for the first time tonight. What should you say?',
+            options: ['Good night, Sir!', 'Good evening, Sir!', 'Good morning, Sir!', 'Bye bye, Sir!'],
+            correctIndex: 1,
+            pronunciation: 'Good EEV-ning, Sir!',
+            category: 'Greetings',
+            explanationEn: 'Always use "Good evening" when meeting someone at night. "Good night" is only used when leaving or going to sleep.',
+            explanationBn: 'রাতে কারও সাথে প্রথম দেখা হলে "Good evening" বলুন। বিদায় বা ঘুমানোর সময় "Good night" ব্যবহার করা হয়।'
+          },
+          {
+            question: 'Choose the grammatically correct way to state your age:',
+            options: ['I have 20 years old.', 'My age has 20.', 'I am 20 years old.', 'I am 20 year old.'],
+            correctIndex: 2,
+            pronunciation: 'I am TWEN-ty years old.',
+            category: 'Grammar',
+            explanationEn: 'In English, age always uses the verb "to be" (am/is/are), never "have".',
+            explanationBn: 'ইংরেজিতে বয়স বোঝাতে কখনো "have" বসে না; সবসময় am/is/are ব্যবহার করতে হয়।'
+          },
+          {
+            question: 'Which word starts with a vowel SOUND and needs "an"?',
+            options: ['___ university', '___ honest man', '___ one-taka note', '___ European city'],
+            correctIndex: 1,
+            pronunciation: 'an ON-ist man (silent H)',
+            category: 'Articles',
+            explanationEn: 'Articles depend on sound, not spelling! "Honest" has a silent H and starts with an "o" vowel sound.',
+            explanationBn: 'বর্ণ নয়, ধ্বনি অনুযায়ী a/an বসে। "Honest" শব্দে H অনুচ্চারিত থাকায় এর আগে "an" বসে।'
+          },
+          {
+            question: 'You want to enter the classroom politely. What do you say?',
+            options: ['I come in!', 'Sir, I am coming.', 'Excuse me, Sir. May I come in?', 'Open the door, please.'],
+            correctIndex: 2,
+            pronunciation: 'Ex-CUSE me, Sir. May I come IN?',
+            category: 'Classroom English',
+            explanationEn: '"May I...?" is the standard polite structure for asking permission in class.',
+            explanationBn: 'ক্লাসে ভদ্রভাবে অনুমতি চাইতে "May I...?" গঠনটি ব্যবহার করা হয়।'
+          },
+          {
+            question: 'How do you pronounce the word "hobby" in a sentence?',
+            options: ['My hobby is read books.', 'My hobby is reading books.', 'My hobby are reading.', 'My hobby to read.'],
+            correctIndex: 1,
+            pronunciation: 'My HOB-ee is REE-ding books.',
+            category: 'Self-Introduction',
+            explanationEn: 'Use the -ing (gerund) form after "My hobby is".',
+            explanationBn: '"My hobby is"-এর পর মূল ক্রিয়ার সাথে -ing যুক্ত করতে হয়।'
+          },
+          {
+            question: 'Which sentence correctly introduces a female teacher?',
+            options: ['He is my English teacher.', 'She is my English teacher.', 'Her is my English teacher.', 'It is my English teacher.'],
+            correctIndex: 1,
+            pronunciation: 'She is my ENG-lish TEE-chuh.',
+            category: 'Pronouns',
+            explanationEn: 'Always use the subject pronoun "She" for a woman or girl.',
+            explanationBn: 'নারী বা মেয়ের ক্ষেত্রে Subject হিসেবে সবসময় "She" ব্যবহৃত হয়।'
+          }
+        ]
+      },
+      {
+        code: 'BSE-202',
+        title: '50 Common Bangla-Learner Mistakes',
+        description: 'Spot and fix classic Banglish errors in tenses, prepositions, modal verbs, and collocations!',
+        difficulty: 'Stage 2: Functional',
+        color: 'from-tealbrand to-tealbrand-dark',
+        badge: 'Error Busters',
+        questions: [
+          {
+            question: 'Choose the CORRECT sentence (Past Simple Question):',
+            options: ['Did you went to market yesterday?', 'Did you go to market yesterday?', 'Are you went to market yesterday?', 'Did you gone to market?'],
+            correctIndex: 1,
+            pronunciation: 'Did you GO to MAR-kit YES-tuh-day?',
+            category: 'Past Simple',
+            explanationEn: 'Once "did" is in the question, the main verb MUST return to its base form (V1: "go").',
+            explanationBn: 'বাক্যে "did" বা "didn\'t" বসলে মূল Verb সবসময় Base Form (V1)-এ ফিরে আসে।'
+          },
+          {
+            question: 'Fix the error: "Because it was raining, so I stayed at home."',
+            options: ['Because it rained, so I stay home.', 'Because it was raining, I stayed at home.', 'So it was raining, because I stayed.', 'It is correct already.'],
+            correctIndex: 1,
+            pronunciation: 'Be-CAUSE it was RAI-ning, I stayed at home.',
+            category: 'Linking Words',
+            explanationEn: 'In English, never use both "because" and "so" in the same sentence—choose one!',
+            explanationBn: 'ইংরেজিতে একই বাক্যে কখনো "because" এবং "so" একসাথে বসে না।'
+          },
+          {
+            question: 'Which sentence uses the modal verb "should" correctly?',
+            options: ['You should to practice daily.', 'He shoulds practice daily.', 'You should practice daily.', 'You are should practice.'],
+            correctIndex: 2,
+            pronunciation: 'You SHOULD PRAK-tis DAY-lee (silent L).',
+            category: 'Modal Verbs',
+            explanationEn: 'Modal verbs (can, could, should, must) are always followed directly by the base verb—never "to" or "-s".',
+            explanationBn: 'Modal verb-এর পর কখনো "to" বা "-s" বসে না—সরাসরি Base Verb বসে।'
+          },
+          {
+            question: 'Select the correct collocation for making an error:',
+            options: ["Don't do a mistake.", "Don't make a mistake.", "Don't take a mistake.", "Don't give a mistake."],
+            correctIndex: 1,
+            pronunciation: "Don't make a mis-TAKE.",
+            category: 'Collocations',
+            explanationEn: 'In natural English, we "make a mistake" and "make a decision", while we "do homework".',
+            explanationBn: 'সঠিক ইংরেজি শব্দজোড় (collocation) হলো "make a mistake" (do নয়)।'
+          },
+          {
+            question: 'Which sentence is correct about existence in your village?',
+            options: ['There have many trees in my village.', 'There has many trees in my village.', 'There are many trees in my village.', 'There is many trees in my village.'],
+            correctIndex: 2,
+            pronunciation: 'There ARE MAN-ee trees.',
+            category: 'Existence',
+            explanationEn: 'Never use "There have". Use "There are" for plural nouns and "There is" for singular/uncountable.',
+            explanationBn: 'কোনো স্থানে কিছু আছে বোঝাতে কখনো "There have" হয় না; বহুবচনে "There are" বসে।'
+          },
+          {
+            question: 'Choose the correct comparative form:',
+            options: ['This phone is more better than mine.', 'This phone is better than mine.', 'This phone is better from mine.', 'This phone is best than mine.'],
+            correctIndex: 1,
+            pronunciation: 'This phone is BET-uh than mine.',
+            category: 'Comparisons',
+            explanationEn: 'Never use double comparatives like "more better". Always compare with "than", not "from".',
+            explanationBn: 'একসাথে "more better" বসানো ভুল এবং তুলনায় "from" নয়, "than" বসে।'
+          }
+        ]
+      },
+      {
+        code: 'BSE-303',
+        title: 'Daily Life Vocabulary & Pronunciation',
+        description: 'Everyday verbs, silent letters, phrasal verbs, and IELTS-inspired opinion expressions.',
+        difficulty: 'Stage 3: Intermediate',
+        color: 'from-orangebrand to-amberbrand-dark',
+        badge: 'Vocab Power',
+        questions: [
+          {
+            question: 'What is the correct English meaning of "Reasonable" (রী-জ়-না-বল)?',
+            options: ['অত্যন্ত দামি', 'যুক্তিসঙ্গত / নায্য', 'পুরাতন', 'ক্লান্ত'],
+            correctIndex: 1,
+            pronunciation: 'REE-zuhn-uh-buhl',
+            category: 'Shopping Vocab',
+            explanationEn: '"Reasonable" means fair and affordable (e.g., "That is a very reasonable price").',
+            explanationBn: '"Reasonable" অর্থ যুক্তিসঙ্গত বা নায্য (যেমন: নায্য দাম)।'
+          },
+          {
+            question: 'Which letter is SILENT in the word "Receipt" (রি-সীট)?',
+            options: ['R', 'C', 'P', 'T'],
+            correctIndex: 2,
+            pronunciation: 'ri-SEET (silent P)',
+            category: 'Pronunciation',
+            explanationEn: 'The letter "P" in "receipt" is completely silent. Pronounce it "ri-SEET".',
+            explanationBn: '"Receipt" শব্দে P বর্ণটি অনুচ্চারিত থাকে; সঠিক উচ্চারণ হলো "রি-সীট"।'
+          },
+          {
+            question: 'Choose the right form after "look forward to":',
+            options: ['I look forward to meet you.', 'I look forward to meeting you.', 'I look forward to met you.', 'I look forward meeting you.'],
+            correctIndex: 1,
+            pronunciation: 'I look FOR-ward to MEE-ting you.',
+            category: 'Phrasal Verbs',
+            explanationEn: 'In "look forward to", "to" is a preposition, so always follow it with Verb-ing!',
+            explanationBn: '"Look forward to"-এর পর সবসময় Verb-ing বসে।'
+          },
+          {
+            question: 'Which sentence politely disagrees during a group discussion?',
+            options: ['No, you are completely wrong!', 'I am disagree with you.', 'I see your point; however, I have a different view.', 'Stop talking, listen to me!'],
+            correctIndex: 2,
+            pronunciation: 'I SEE your POINT; how-EV-er...',
+            category: 'Discussion Skills',
+            explanationEn: 'Always soften first ("I see your point") before presenting a different viewpoint politely.',
+            explanationBn: 'ভদ্রভাবে দ্বিমত প্রকাশের আগে অন্যের যুক্তিকে সম্মান জানান ("I see your point; however...")।'
+          },
+          {
+            question: 'Which word is a synonym for "very tired"?',
+            options: ['Energetic', 'Exhausted', 'Generous', 'Spacious'],
+            correctIndex: 1,
+            pronunciation: 'ig-ZAWS-tid (silent H)',
+            category: 'Vocabulary Upgrade',
+            explanationEn: '"Exhausted" (silent H) is a strong intermediate word meaning "extremely tired".',
+            explanationBn: '"Exhausted" অর্থ অত্যন্ত ক্লান্ত (এখানে H অনুচ্চারিত)।'
+          },
+          {
+            question: 'Choose the correct First Conditional sentence:',
+            options: ['If it will rain, I will stay home.', 'If it rains, I will stay home.', 'If it rained, I will stay home.', 'If it rain, I stay home.'],
+            correctIndex: 1,
+            pronunciation: 'If it RAINS, I will STAY home.',
+            category: 'Conditionals',
+            explanationEn: 'Never put "will" inside the "if" clause! Use Present Simple after "if".',
+            explanationBn: 'First Conditional-এ "If"-এর অংশে Present Simple বসে, "will" বসে দ্বিতীয় অংশে।'
+          }
+        ]
+      }
+    ];
+
+    // Runtime quiz state
+    window.activeQuiz = null;
+    window.currentQuestionIndex = 0;
+    window.score = 0;
+    window.streak = 0;
+    window.correctCount = 0;
+    window.userAnswers = [];
+    window.timerInterval = null;
+    window.timeLeft = 30;
+    window.isTimerPaused = false;
+    window.quizStartTime = 0;
+    window.totalElapsedSeconds = 0;
+    window.lastGeneratedQuiz = null;
+
+    // Initialize Firebase safely
+    async function initFirebase() {
+      const statusEl = document.getElementById('cloud-status');
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          throw new Error('No cloud config in environment');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Cloud Synced</span>`;
+        listenToCloudData();
+        checkUrlQuizParam();
+      } catch (err) {
+        console.warn('Running in Local Mode:', err.message);
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amberbrand"></span><span>Local Play Ready</span>`;
+        checkUrlQuizParam();
+      }
+    }
+
+    function listenToCloudData() {
+      if (!db || !currentUser) return;
+      const quizzesCol = collection(db, 'artifacts', appId, 'public', 'data', 'quizzes');
+      onSnapshot(quizzesCol, (snap) => {
+        cloudQuizzes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cloudQuizzes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderQuizPacks();
+        renderSharedQuizzesList();
+        updateLeaderboardFilter();
+      }, (err) => console.warn('Quizzes listener error:', err));
+
+      const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'scores');
+      onSnapshot(scoresCol, (snap) => {
+        cloudScores = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderLeaderboard();
+      }, (err) => console.warn('Scores listener error:', err));
+    }
+
+    // Check URL ?quiz=CODE on load
+    function checkUrlQuizParam() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('quiz');
+      if (code) {
+        document.getElementById('join-code-input').value = code.toUpperCase();
+        showToast(`Loaded shared quiz code: ${code.toUpperCase()}`, 'info');
+        setTimeout(() => joinQuizByCode(code), 600);
+      }
+    }
+
+    // Render Quiz Packs on Lobby
+    function renderQuizPacks() {
+      const grid = document.getElementById('quiz-packs-grid');
+      const allPacks = [...SAMPLE_QUIZZES, ...cloudQuizzes.filter(q => !SAMPLE_QUIZZES.some(s => s.code === q.code))];
+      grid.innerHTML = allPacks.map(quiz => {
+        const qCount = quiz.questions?.length || 0;
+        const grad = quiz.color || 'from-ocean to-tealbrand';
+        const badge = quiz.badge || (quiz.isAI ? 'AI Generated' : 'Shared Quiz');
+        return `
+          <div class="bg-white rounded-2xl overflow-hidden card-shadow border border-slate-100 flex flex-col hover:-translate-y-1 transition duration-200">
+            <div class="bg-gradient-to-r ${grad} p-5 text-white relative">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 backdrop-blur px-2.5 py-1 rounded-full mb-2">${badge}</span>
+              <h4 class="font-display font-extrabold text-lg leading-snug">${escapeHtml(quiz.title)}</h4>
+              <p class="text-xs text-white/85 mt-1">${escapeHtml(quiz.difficulty || 'Spoken English')}</p>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(quiz.description || 'Custom interactive Spoken English quiz ready to play and share.')}</p>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 border-t border-slate-100 pt-3">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="help-circle" class="w-3.5 h-3.5 text-tealbrand"></i> ${qCount} Questions</span>
+                  <span class="inline-flex items-center gap-1 text-ocean bg-ocean/10 px-2.5 py-0.5 rounded-full">Code: ${escapeHtml(quiz.code)}</span>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="startQuizByCode('${escapeHtml(quiz.code)}')" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-ocean hover:bg-ocean-dark text-white text-sm font-bold py-2.5 rounded-xl shadow transition">
+                    <i data-lucide="play" class="w-4 h-4"></i> Play Now
+                  </button>
+                  <button onclick="copyShareLink('${escapeHtml(quiz.code)}')" class="p-2.5 rounded-xl bg-slatebg hover:bg-slate-200 text-ocean transition" title="Copy Share Link">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderSharedQuizzesList() {
+      const list = document.getElementById('shared-quizzes-list');
+      const all = [...cloudQuizzes, ...SAMPLE_QUIZZES].slice(0, 8);
+      list.innerHTML = all.map(q => `
+        <div class="flex items-center justify-between gap-3 bg-slatebg px-4 py-3 rounded-xl border border-slate-200/60">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-ocean truncate">${escapeHtml(q.title)}</p>
+            <p class="text-xs text-slate-500">${q.questions?.length || 0} Qs • Code: <span class="font-bold text-tealbrand">${escapeHtml(q.code)}</span></p>
+          </div>
+          <button onclick="startQuizByCode('${escapeHtml(q.code)}')" class="shrink-0 bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            Play
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Tab Navigation
+    window.switchTab = function(tabName) {
+      ['play', 'game', 'results', 'builder', 'join', 'leaderboard'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('tab-active');
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+      if (tabName === 'leaderboard') renderLeaderboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    };
+
+    // Modal Helpers
+    window.openJoinModal = () => document.getElementById('join-modal').classList.remove('hidden');
+    window.closeJoinModal = () => document.getElementById('join-modal').classList.add('hidden');
+
+    // Start / Join Quiz
+    window.startQuizByCode = function(code) {
+      const all = [...cloudQuizzes, ...SAMPLE_QUIZZES];
+      const found = all.find(q => q.code?.toUpperCase() === code?.toUpperCase());
+      if (found) {
+        beginQuiz(found);
+      } else {
+        showToast('Quiz not found locally. Searching cloud...', 'info');
+        joinQuizByCode(code);
+      }
+    };
+
+    window.joinQuizByCode = async function(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Please enter a valid Game Code (e.g., BSE-101)', 'error');
+        return;
+      }
+      // Check sample & cached cloud quizzes first
+      let found = [...cloudQuizzes, ...SAMPLE_QUIZZES].find(q => q.code?.toUpperCase() === code);
+      if (!found && db && currentUser) {
+        try {
+          const docSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'quizzes', code));
+          if (docSnap.exists()) found = docSnap.data();
+        } catch (e) {
+          console.warn('Firestore lookup error:', e);
+        }
+      }
+      if (found) {
+        beginQuiz(found);
+      } else {
+        showToast(`Game Code "${code}" not found. Check the code and try again!`, 'error');
+      }
+    };
+
+    function beginQuiz(quiz) {
+      const nameInput = document.getElementById('player-name');
+      if (!nameInput.value.trim()) {
+        nameInput.value = 'Student Guest';
+      }
+      window.activeQuiz = quiz;
+      window.currentQuestionIndex = 0;
+      window.score = 0;
+      window.streak = 0;
+      window.correctCount = 0;
+      window.userAnswers = [];
+      window.isTimerPaused = false;
+      window.quizStartTime = Date.now();
+
+      document.getElementById('game-quiz-title').textContent = quiz.title;
+      document.getElementById('game-code-badge').textContent = `Game Code: ${quiz.code}`;
+      switchTab('game');
+      showQuestion();
+    }
+
+    window.exitQuiz = function() {
+      clearInterval(window.timerInterval);
+      switchTab('play');
+    };
+
+    function showQuestion() {
+      const q = window.activeQuiz.questions[window.currentQuestionIndex];
+      const total = window.activeQuiz.questions.length;
+      const pct = ((window.currentQuestionIndex + 1) / total) * 100;
+
+      document.getElementById('game-progress-text').textContent = `Question ${window.currentQuestionIndex + 1} of ${total}`;
+      document.getElementById('game-category-tag').textContent = q.category || 'Spoken English';
+      document.getElementById('game-progress-bar').style.width = `${pct}%`;
+      document.getElementById('game-score').textContent = window.score;
+      document.getElementById('game-streak').textContent = window.streak;
+      document.getElementById('game-question-text').textContent = q.question;
+
+      // Optional pronunciation hint
+      const pBox = document.getElementById('game-pronunciation-box');
+      if (q.pronunciation) {
+        document.getElementById('game-pronunciation-text').textContent = `Tip: ${q.pronunciation}`;
+        pBox.classList.remove('hidden');
+      } else {
+        pBox.classList.add('hidden');
+      }
+
+      // Render options
+      const letters = ['A', 'B', 'C', 'D'];
+      const optContainer = document.getElementById('game-options');
+      optContainer.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectAnswer(${idx})" id="opt-btn-${idx}" class="option-btn w-full text-left flex items-center gap-3.5 p-4 rounded-2xl border-2 border-slate-200 bg-white font-medium text-sm sm:text-base text-slate-800">
+          <span class="w-8 h-8 rounded-xl bg-slatebg text-ocean font-display font-extrabold text-sm flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="flex-1 font-bangla">${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('game-feedback').classList.add('hidden');
+      startQuestionTimer(30);
+      lucide.createIcons();
+    }
+
+    function startQuestionTimer(seconds) {
+      clearInterval(window.timerInterval);
+      window.timeLeft = seconds;
+      document.getElementById('game-timer').textContent = window.timeLeft;
+      window.timerInterval = setInterval(() => {
+        if (window.isTimerPaused) return;
+        window.timeLeft--;
+        document.getElementById('game-timer').textContent = window.timeLeft;
+        if (window.timeLeft <= 0) {
+          clearInterval(window.timerInterval);
+          selectAnswer(-1); // Time up
+        }
+      }, 1000);
+    }
+
+    window.toggleTimerPause = function() {
+      window.isTimerPaused = !window.isTimerPaused;
+      const btn = document.getElementById('timer-btn');
+      if (window.isTimerPaused) {
+        btn.classList.add('bg-orangebrand/20', 'text-orangebrand-dark');
+        showToast('Timer paused', 'info');
+      } else {
+        btn.classList.remove('bg-orangebrand/20', 'text-orangebrand-dark');
+      }
+    };
+
+    window.selectAnswer = function(selectedIdx) {
+      clearInterval(window.timerInterval);
+      const q = window.activeQuiz.questions[window.currentQuestionIndex];
+      const isCorrect = selectedIdx === q.correctIndex;
+
+      // Disable all option buttons
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      let earned = 0;
+      if (isCorrect) {
+        window.streak++;
+        window.correctCount++;
+        const speedBonus = Math.round(window.timeLeft * 2);
+        const streakBonus = Math.min(window.streak * 10, 50);
+        earned = 100 + speedBonus + streakBonus;
+        window.score += earned;
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        window.streak = 0;
+      }
+
+      document.getElementById('game-score').textContent = window.score;
+      document.getElementById('game-streak').textContent = window.streak;
+
+      window.userAnswers.push({
+        question: q.question,
+        selected: selectedIdx >= 0 ? q.options[selectedIdx] : '(Time Up)',
+        correct: q.options[q.correctIndex],
+        isCorrect,
+        explanationEn: q.explanationEn || '',
+        explanationBn: q.explanationBn || ''
+      });
+
+      // Show Feedback
+      const fb = document.getElementById('game-feedback');
+      const titleEl = document.getElementById('feedback-title');
+      const ptsEl = document.getElementById('feedback-points');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50', 'border-emerald-200');
+        titleEl.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><span class="text-emerald-800">Excellent! সঠিক উত্তর!</span>`;
+        ptsEl.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white';
+        ptsEl.textContent = `+${earned} pts`;
+      } else {
+        fb.classList.add('bg-rose-50', 'border-rose-200');
+        titleEl.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i><span class="text-rose-800">${selectedIdx === -1 ? "Time's Up!" : "Not quite! ভুল হয়েছে"}</span>`;
+        ptsEl.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-600 text-white';
+        ptsEl.textContent = '+0 pts';
+      }
+
+      document.getElementById('feedback-explanation-en').textContent = q.explanationEn || `Correct answer: ${q.options[q.correctIndex]}`;
+      document.getElementById('feedback-explanation-bn').textContent = q.explanationBn || '';
+      document.getElementById('next-btn-label').textContent =
+        window.currentQuestionIndex + 1 >= window.activeQuiz.questions.length ? 'View Scorecard' : 'Next Question';
+
+      lucide.createIcons();
+    };
+
+    window.nextQuestion = function() {
+      window.currentQuestionIndex++;
+      if (window.currentQuestionIndex < window.activeQuiz.questions.length) {
+        showQuestion();
+      } else {
+        finishQuiz();
+      }
+    };
+
+    async function finishQuiz() {
+      window.totalElapsedSeconds = Math.max(1, Math.round((Date.now() - window.quizStartTime) / 1000));
+      const totalQ = window.activeQuiz.questions.length;
+      const accuracy = Math.round((window.correctCount / totalQ) * 100);
+      const playerName = document.getElementById('player-name').value.trim() || 'Student Guest';
+      const playerRoll = document.getElementById('player-roll').value.trim();
+
+      let grade = 'Keep Practicing (C)';
+      if (accuracy >= 85) grade = 'Distinction (A+)';
+      else if (accuracy >= 70) grade = 'Merit (A)';
+      else if (accuracy >= 55) grade = 'First Division (B)';
+
+      document.getElementById('res-player-name').textContent = `Well Done, ${playerName}!`;
+      document.getElementById('res-quiz-title').textContent = `${window.activeQuiz.title} • Code: ${window.activeQuiz.code}`;
+      document.getElementById('res-grade').textContent = `Grade: ${grade}`;
+      document.getElementById('res-score').textContent = window.score;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-correct').textContent = `${window.correctCount}/${totalQ}`;
+      document.getElementById('res-time').textContent = `${window.totalElapsedSeconds}s`;
+
+      // Render Question Review
+      const reviewList = document.getElementById('res-review-list');
+      reviewList.innerHTML = window.userAnswers.map((a, i) => `
+        <div class="p-4 rounded-2xl border ${a.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'} space-y-1">
+          <p class="text-xs font-bold ${a.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">Q${i + 1} • ${a.isCorrect ? 'Correct' : 'Incorrect'}</p>
+          <p class="text-sm font-bold text-ocean">${escapeHtml(a.question)}</p>
+          <p class="text-xs text-slate-600">Your answer: <span class="font-semibold">${escapeHtml(a.selected)}</span> | Correct: <span class="font-bold text-emerald-700">${escapeHtml(a.correct)}</span></p>
+          ${a.explanationBn ? `<p class="text-xs text-slate-600 font-bangla pt-1">${escapeHtml(a.explanationBn)}</p>` : ''}
+        </div>
+      `).join('');
+
+      switchTab('results');
+      if (accuracy >= 70 && typeof confetti === 'function') {
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+      }
+
+      // Save score to Firestore Leaderboard
+      if (db && currentUser) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'scores'), {
+            quizCode: window.activeQuiz.code,
+            quizTitle: window.activeQuiz.title,
+            playerName: playerRoll ? `${playerName} (${playerRoll})` : playerName,
+            score: window.score,
+            accuracy,
+            correctCount: window.correctCount,
+            totalQ,
+            timeTaken: window.totalElapsedSeconds,
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.warn('Could not save score to cloud:', err);
+        }
+      }
+    }
+
+    window.replayCurrentQuiz = () => {
+      if (window.activeQuiz) beginQuiz(window.activeQuiz);
+    };
+
+    // Text-to-Speech (British/International English)
+    window.speakCurrentQuestion = function() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported on this browser.', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const q = window.activeQuiz.questions[window.currentQuestionIndex];
+      const utterance = new SpeechSynthesisUtterance(q.question);
+      utterance.lang = 'en-GB';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    };
+
+    // File Upload Handler (.txt, .md, .docx)
+    window.handleFileUpload = async function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const badge = document.getElementById('uploaded-file-badge');
+      badge.textContent = `Reading ${file.name}...`;
+      badge.classList.remove('hidden');
+
+      try {
+        let extractedText = '';
+        if (file.name.endsWith('.docx') && typeof mammoth !== 'undefined') {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          extractedText = result.value;
+        } else {
+          extractedText = await file.text();
+        }
+        document.getElementById('ai-source-text').value = extractedText.slice(0, 12000);
+        if (!document.getElementById('ai-quiz-title').value.trim()) {
+          document.getElementById('ai-quiz-title').value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+        }
+        badge.innerHTML = `<i data-lucide="file-check" class="w-3.5 h-3.5"></i> ${escapeHtml(file.name)} loaded!`;
+        lucide.createIcons();
+        showToast('Document loaded! Click "Generate AI Quiz".', 'success');
+      } catch (err) {
+        badge.classList.add('hidden');
+        showToast('Could not read file. Try pasting text directly.', 'error');
+      }
+    };
+
+    window.insertSampleLessonText = function() {
+      document.getElementById('ai-quiz-title').value = 'Week 3 Daily Routine & Present Simple Quiz';
+      document.getElementById('ai-source-text').value = `Lesson 12: Present Simple Tense (সাধারণ বর্তমান কাল)
+Use Present Simple for daily habits and facts. With He/She/It add -s, -es, or -ies (e.g., My father wakes up at 5:30 AM. She goes to college by rickshaw. He studies English every evening).
+Use do/don't with I/We/You/They and does/doesn't with He/She/It. Once does/doesn't is used, return the verb to base form (Does she like tea? — NOT Does she likes?).
+Vocabulary:
+- Punctual (পাংক-চু-য়াল): সময়নিষ্ঠ
+- Routine (রু-টিন): দৈনন্দিন রুটিন
+- Prefer (প্রি-ফার): অধিকতর পছন্দ করা
+- Attentively (অ্যা-টেন-টিভ-লি): মনোযোগের সাথে`;
+      showToast('Sample lesson text inserted!', 'info');
+    };
+
+    // AI Quiz Generator using Gemini API
+    window.generateAIQuiz = async function() {
+      const sourceText = document.getElementById('ai-source-text').value.trim();
+      if (sourceText.length < 20) {
+        showToast('Please upload a document or paste at least a few lines of lesson text.', 'error');
+        return;
+      }
+      const title = document.getElementById('ai-quiz-title').value.trim() || 'Custom Spoken English AI Quiz';
+      const numQ = parseInt(document.getElementById('ai-num-questions').value, 10);
+      const difficulty = document.getElementById('ai-difficulty').value;
+      const qType = document.getElementById('ai-question-type').value;
+      const langMode = document.getElementById('ai-lang-mode').value;
+
+      const btn = document.getElementById('generate-ai-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Gemini AI is building ${numQ} questions...</span>`;
+      lucide.createIcons();
+
+      try {
+        const prompt = `Act as an expert ESL curriculum designer for Bangla-speaking students in Bangladesh (Barua Spoken English Course — Touch Your Dreams).
+Analyze the following study document and generate EXACTLY ${numQ} engaging multiple-choice quiz questions.
+
+Settings:
+- Difficulty: ${difficulty}
+- Question Type Focus: ${qType}
+- Explanation Language Mode: ${langMode}
+
+Source Document:
+"""
+${sourceText.slice(0, 10000)}
+"""
+
+Return ONLY a valid JSON array of objects matching the requested schema.`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  question: { type: 'STRING' },
+                  options: { type: 'ARRAY', items: { type: 'STRING' } },
+                  correctIndex: { type: 'INTEGER' },
+                  pronunciation: { type: 'STRING' },
+                  category: { type: 'STRING' },
+                  explanationEn: { type: 'STRING' },
+                  explanationBn: { type: 'STRING' }
+                },
+                required: ['question', 'options', 'correctIndex', 'category', 'explanationEn', 'explanationBn']
+              }
+            }
+          }
+        };
+
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!jsonText) throw new Error('Empty AI response');
+
+        const parsedQuestions = JSON.parse(jsonText);
+        const gameCode = `BSE-${Math.floor(1000 + Math.random() * 9000)}`;
+
+        const newQuiz = {
+          code: gameCode,
+          title,
+          description: `AI-generated ${numQ}-question quiz (${qType}) created from uploaded study notes.`,
+          difficulty,
+          badge: 'AI Generated',
+          color: 'from-ocean to-tealbrand',
+          isAI: true,
+          questions: parsedQuestions,
+          createdAt: Date.now()
+        };
+
+        window.lastGeneratedQuiz = newQuiz;
+
+        // Save to Firestore for shareable link
+        if (db && currentUser) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'quizzes', gameCode), newQuiz);
+        } else {
+          cloudQuizzes.unshift(newQuiz);
+          renderQuizPacks();
+        }
+
+        // Display generated share card
+        document.getElementById('gen-title').textContent = title;
+        document.getElementById('gen-meta').textContent = `${parsedQuestions.length} Questions • ${difficulty}`;
+        document.getElementById('gen-code').textContent = gameCode;
+        document.getElementById('generated-quiz-card').classList.remove('hidden');
+        showToast(`AI Quiz created! Game Code: ${gameCode}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('AI generation failed. Please check your connection and try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="wand-2" class="w-5 h-5"></i><span>Generate AI Quiz & Shareable Link</span>`;
+        lucide.createIcons();
+      }
+    };
+
+    window.playGeneratedQuiz = () => {
+      if (window.lastGeneratedQuiz) beginQuiz(window.lastGeneratedQuiz);
+    };
+
+    // Leaderboard Rendering
+    function updateLeaderboardFilter() {
+      const select = document.getElementById('leaderboard-filter');
+      const current = select.value;
+      const all = [...SAMPLE_QUIZZES, ...cloudQuizzes];
+      const uniqueCodes = [...new Map(all.map(q => [q.code, q])).values()];
+      select.innerHTML = `<option value="ALL">All Quizzes (Overall)</option>` +
+        uniqueCodes.map(q => `<option value="${escapeHtml(q.code)}">${escapeHtml(q.code)} — ${escapeHtml(q.title)}</option>`).join('');
+      select.value = current || 'ALL';
+    }
+
+    window.openLeaderboardFor = function(code) {
+      updateLeaderboardFilter();
+      document.getElementById('leaderboard-filter').value = code || 'ALL';
+      switchTab('leaderboard');
+    };
+
+    window.renderLeaderboard = function() {
+      const filter = document.getElementById('leaderboard-filter').value;
+      const tbody = document.getElementById('leaderboard-tbody');
+      let list = [...cloudScores];
+      if (filter && filter !== 'ALL') {
+        list = list.filter(s => s.quizCode === filter);
+      }
+      list.sort((a, b) => b.score - a.score || a.timeTaken - b.timeTaken);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No cloud scores recorded yet for this selection. Play now to claim #1!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.slice(0, 25).map((s, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+        return `
+          <tr class="hover:bg-slatebg/70 transition">
+            <td class="px-4 py-3 font-display font-extrabold text-ocean">${medal}</td>
+            <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(s.playerName)}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-tealbrand">${escapeHtml(s.quizCode)}</td>
+            <td class="px-4 py-3 text-center font-display font-extrabold text-ocean">${s.score}</td>
+            <td class="px-4 py-3 text-center font-bold text-emerald-600">${s.accuracy}%</td>
+            <td class="px-4 py-3 text-right text-xs font-semibold text-slate-500">${s.timeTaken}s</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    // Share Link & WhatsApp Helpers (uses execCommand('copy') for iframe safety)
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    window.copyShareLink = function(code) {
+      if (!code) return;
+      const base = window.location.href.split('?')[0];
+      const url = `${base}?quiz=${code}`;
+      copyTextSafe(url);
+      showToast(`Share link copied! (${code})`, 'success');
+    };
+
+    window.copyWhatsAppInvite = function(quiz) {
+      if (!quiz) return;
+      const base = window.location.href.split('?')[0];
+      const msg = `🎯 *Barua Spoken English Quiz Challenge!*\n📚 Quiz: ${quiz.title}\n🔑 Game Code: *${quiz.code}*\n👉 Play now: ${base}?quiz=${quiz.code}\n_Touch Your Dreams — Barua Computers & Coaching Center_`;
+      copyTextSafe(msg);
+      showToast('WhatsApp invite message copied!', 'success');
+    };
+
+    window.copyWhatsAppScore = function() {
+      const name = document.getElementById('player-name').value.trim() || 'Student';
+      const msg = `🏆 I scored *${window.score} pts* (${document.getElementById('res-accuracy').textContent} accuracy) on *${window.activeQuiz.title}* [Code: ${window.activeQuiz.code}] at Barua Spoken English Course — Touch Your Dreams!`;
+      copyTextSafe(msg);
+      showToast('Score message copied for WhatsApp!', 'success');
+    };
+
+    // Toast Notification
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-ocean text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 pointer-events-auto fade-in`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Boot App
+    renderQuizPacks();
+    renderSharedQuizzesList();
+    updateLeaderboardFilter();
+    lucide.createIcons();
+    initFirebase();
+  </script>
+</body>
+</html>
